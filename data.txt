@@ -1,0 +1,8 @@
+R,R1,Green Team,Plastic,25.0,1
+R,R2,Green Team,Paper,15.0,2
+R,R3,Blue Team,Glass,40.0,1
+R,R4,Eco Club,Metal,25.0,2
+R,R5,Eco Club,Plastic,10.0,1
+T,Green Team,35.0
+T,Blue Team,50.0
+T,Eco Club,35.0
