@@ -1,4 +1,4 @@
-# Class 1: stores one recycling collection record
+#Class 1: stores one recycling collection record
 class CollectionRecord:
     def __init__(self, rec_id, group, material, weight, week):
         self.rec_id = rec_id
@@ -6,7 +6,7 @@ class CollectionRecord:
         self.material = material
         self.weight = weight
         self.week = week
-
+# checks if the new values are valid before changing the record
     def update(self, group, material, weight, week):
         if group == "" or material == "" or weight <= 0 or week < 1 or week > 52:
             return False
@@ -15,12 +15,12 @@ class CollectionRecord:
         self.weight = weight
         self.week = week
         return True
-
+#Class 2: stores a group's collection goal and calculates progress
 class GroupTarget:
     def __init__(self, group, target):
         self.group = group
         self.target = target
-
+# returns percentage completed and weight left (0 if already met)
     def calc_progress(self, collected):
         percent = round((collected / self.target) * 100, 2)
         needed = round(self.target - collected, 2)
@@ -28,12 +28,13 @@ class GroupTarget:
             needed = 0.0
         return percent, needed
 
-
+# Class 3 : holds all records and targets and runs the 4 main features
 class RecyclingTracker:
     def __init__(self):
         self.records = {}  # stores records using ID as the key
         self.targets = {}  # stores targets using group name as the key
-
+        
+#add a new record after checking all inputs
     def add_record(self, rec_id, group, material, weight, week):
         if rec_id == "" or group == "" or material == "":
             return "ID, group, and material cannot be empty."
@@ -43,20 +44,20 @@ class RecyclingTracker:
             return "Weight must be positive and week must be 1 to 52."
         self.records[rec_id] = CollectionRecord(rec_id, group, material, weight, week)
         return "Record added."
-
+#edit an existing record without changing it if input is bad 
     def edit_record(self, rec_id, group, material, weight, week):
         if rec_id not in self.records:
             return "ID not found."
         if not self.records[rec_id].update(group, material, weight, week):
             return "Invalid input. Record was not changed."
         return "Record updated."
-
+# delete a record by ID
     def delete_record(self, rec_id):
         if rec_id not in self.records:
             return "ID not found."
         del self.records[rec_id]
         return "Record deleted."
-
+#search records by any field (empty keyword shows all)
     def search_records(self, word):
         word = word.lower()
         found = []
@@ -64,22 +65,23 @@ class RecyclingTracker:
             if word == "" or word in r.rec_id.lower() or word in r.group.lower() or word in r.material.lower() or word == str(r.week):
                 found.append(r)
         return found
-
+#totals by group and material, sorteh high to low, with ties
     def week_summary(self, start_w, end_w):
         if start_w < 1 or end_w > 52 or start_w > end_w:
             return None
         groups = {}
         materials = {}
+#here we loop thru records and only sum the ones inside the week range
         for r in self.records.values():
             if start_w <= r.week <= end_w:
                 groups[r.group] = groups.get(r.group, 0) + r.weight
                 materials[r.material] = materials.get(r.material, 0) + r.weight
-
+#put [total,group] in a list so sort(reverse=True) puts highest first 
         ranked = []
         for g in groups:
             ranked.append([round(groups[g], 2), g])
         ranked.sort(reverse=True)
-
+#save or update a pos target for a grp
         top = []
         if len(ranked) > 0:
             highest = ranked[0][0]
@@ -87,13 +89,13 @@ class RecyclingTracker:
                 if item[0] == highest:
                     top.append(item[1])
         return ranked, materials, top
-
+#calculate prog % and weight needed for each ggrp
     def set_target(self, group, target):
         if group == "" or target <= 0:
             return "Group cannot be empty and target must be greater than 0."
         self.targets[group] = GroupTarget(group, target)
         return "Target saved."
-
+#compare 2 weeks by grp (0 if missing) and overall
     def target_progress(self, start_w, end_w):
         if start_w < 1 or end_w > 52 or start_w > end_w:
             return None
@@ -101,14 +103,14 @@ class RecyclingTracker:
         for r in self.records.values():
             if start_w <= r.week <= end_w:
                 totals[r.group] = totals.get(r.group, 0) + r.weight
-
+#class 4: saves n loads records and targets using a txt file
         rows = []
         for g in self.targets:
             collected = round(totals.get(g, 0), 2)
             pct, needed = self.targets[g].calc_progress(collected)
             rows.append([g, collected, self.targets[g].target, pct, needed])
         return rows
-
+#writes each record n target as 1 com-sep line
     def compare_weeks(self, w1, w2):
         if w1 < 1 or w1 > 52 or w2 < 1 or w2 > 52:
             return None
@@ -149,6 +151,7 @@ class DataFile:
             f.write(f"T,{t.group},{t.target}\n")
         f.close()
         return "Saved to " + filename
+#reads the file and recreates CollectionRecord and Grouptarget objects
 
     def load(self, tracker, filename):
         if filename == "":
@@ -170,7 +173,7 @@ class DataFile:
             return "File not found."
         except ValueError:
             return "File data is invalid."
-
+#helper funct so bad number input does not do an error
 def get_num(prompt, whole=False):
     while True:
         try:
@@ -180,7 +183,7 @@ def get_num(prompt, whole=False):
                 return float(input(prompt))
         except ValueError:
             print("Invalid number, try again.")
-
+#main console menu
 def main():
     tracker = RecyclingTracker()
     df = DataFile()
